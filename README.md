@@ -31,7 +31,16 @@ The `ai_server` assistant CRUD endpoints used by this MCP are:
 - `PATCH /v1/assistants/{assistant_id}`
 - `DELETE /v1/assistants/{assistant_id}`
 
-## Install And Build
+## Developer Setup
+
+This section is only for people working on this repository locally.
+
+If a teammate uses the MCP through GitHub + `npx`, they do not need to clone the repo, run `npm install`, or run `npm run build`.
+
+Clone, install, and build only if you want to:
+- develop the MCP
+- run tests locally
+- use the local checkout workflow instead of `npx`
 
 ```bash
 npm install
@@ -48,12 +57,48 @@ npm test
 
 There are now 2 supported ways to run this MCP with Codex:
 
+- `npx` from GitHub
 - local checkout
-- `npx` package execution
 
 `cwd` must always be a local path. A GitHub URL cannot be used as `cwd`.
 
-### Option 1: Local checkout
+### Option 1: Run Through `npx` From GitHub
+
+This is the recommended team setup if you want teammates to use the MCP without manually cloning and building the repo first.
+
+Use this GitHub repository directly:
+- `fares-boutriga/runpod-assistants-mcp`
+
+Windows:
+
+```toml
+[mcp_servers.assistants]
+command = "npx"
+args = ["-y", "github:fares-boutriga/runpod-assistants-mcp"]
+cwd = "C:\\Users\\<user>"
+env = { ASSISTANTS_API_BASE_URL = "http://localhost:8080/v1", ASSISTANTS_API_KEY = "your-shared-service-key" }
+```
+
+macOS/Linux:
+
+```toml
+[mcp_servers.assistants]
+command = "npx"
+args = ["-y", "github:fares-boutriga/runpod-assistants-mcp"]
+cwd = "/Users/<user>"
+env = { ASSISTANTS_API_BASE_URL = "http://localhost:8080/v1", ASSISTANTS_API_KEY = "your-shared-service-key" }
+```
+
+Notes:
+- teammates still need Node.js and `npx`
+- `cwd` can be any local folder they already have access to
+- `cwd` must not be a GitHub URL
+- Codex will launch the MCP through `npx` using this GitHub repo
+- teammates do not need to clone this repo
+- teammates do not need to run `npm install`
+- teammates do not need to run `npm run build`
+
+### Option 2: Local checkout
 
 Use this if the repo is already cloned on the teammate machine.
 
@@ -72,43 +117,10 @@ npm install
 npm run build
 ```
 
-### Option 2: Run Through `npx`
-
-Use this if you want Codex to launch the MCP without a manual clone/build step.
-
-This package is now set up as an executable package:
+The repo is also set up as an executable package:
 - it exposes the `assistants-mcp-server` CLI through the `bin` field
 - it builds automatically on Git installs through the `prepare` script
-
-If you publish it to npm, teammates can use:
-
-```toml
-[mcp_servers.assistants]
-command = "npx"
-args = ["-y", "assistants-mcp-server"]
-cwd = "C:\\Users\\<user>"
-env = { ASSISTANTS_API_BASE_URL = "http://localhost:8080/v1", ASSISTANTS_API_KEY = "your-shared-service-key" }
-```
-
-If you want to run directly from GitHub instead of npm, use the GitHub package spec in `npx`:
-
-```toml
-[mcp_servers.assistants]
-command = "npx"
-args = ["-y", "github:<owner>/<repo>"]
-cwd = "C:\\Users\\<user>"
-env = { ASSISTANTS_API_BASE_URL = "http://localhost:8080/v1", ASSISTANTS_API_KEY = "your-shared-service-key" }
-```
-
-Replace `<owner>/<repo>` with your actual GitHub repository path.
-
-If you publish under a different npm package name, replace `assistants-mcp-server` in the `npx` command with your published package name.
-
-For GitHub-based `npx` usage to work reliably:
-- the repo must contain this `package.json`
-- the repo must include the `bin` field
-- the repo must include the `prepare` script
-- the teammate machine must have Node and `npx`
+- it can later be published to npm if you want an npm-based install path
 
 ## Environment Variables
 
@@ -126,6 +138,26 @@ You can start from [.env.example](/C:/Users/boutr/Desktop/proxiweb/ai_projects/r
 ## Codex Configuration
 
 Add the MCP server to your Codex config.
+
+Recommended Windows example using GitHub + `npx`:
+
+```toml
+[mcp_servers.assistants]
+command = "npx"
+args = ["-y", "github:fares-boutriga/runpod-assistants-mcp"]
+cwd = "C:\\Users\\<user>"
+env = { ASSISTANTS_API_BASE_URL = "http://localhost:8080/v1", ASSISTANTS_API_KEY = "your-shared-service-key" }
+```
+
+Recommended macOS/Linux example using GitHub + `npx`:
+
+```toml
+[mcp_servers.assistants]
+command = "npx"
+args = ["-y", "github:fares-boutriga/runpod-assistants-mcp"]
+cwd = "/Users/<user>"
+env = { ASSISTANTS_API_BASE_URL = "http://localhost:8080/v1", ASSISTANTS_API_KEY = "your-shared-service-key" }
+```
 
 Windows example for a local checkout:
 
@@ -149,7 +181,7 @@ env = { ASSISTANTS_API_BASE_URL = "http://localhost:8080/v1", ASSISTANTS_API_KEY
 
 After editing `~/.codex/config.toml`, restart Codex so it reloads MCP servers.
 
-If you publish to npm or run from GitHub through `npx`, use a local folder such as the user home directory for `cwd`. The important part is that `cwd` is a real local directory, not a URL.
+If you run from GitHub through `npx`, use a local folder such as the user home directory for `cwd`. The important part is that `cwd` is a real local directory, not a URL.
 
 ## Available Tools
 
@@ -245,7 +277,8 @@ Use prompts like these inside Codex once the MCP is loaded:
 
 `Codex does not show the MCP`
 - Check the `cwd`, `command`, and `args` values in `~/.codex/config.toml`.
-- Make sure you ran `npm install` and `npm run build`.
+- If you use a local checkout, make sure you ran `npm install` and `npm run build`.
+- If you use GitHub + `npx`, make sure the teammate machine has Node.js and `npx`.
 - Restart Codex after changing the config.
 
 `Missing ASSISTANTS_API_BASE_URL` or `Missing ASSISTANTS_API_KEY`
